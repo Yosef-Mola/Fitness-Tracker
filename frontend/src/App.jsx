@@ -27,6 +27,7 @@ function App() {
   const [logDate, setLogDate] = useState(new Date().toISOString().split('T')[0]);
   const [newExerciseName, setNewExerciseName] = useState('');
   const [showAddExercise, setShowAddExercise] = useState(false);
+  const [updateError, setUpdateError] = useState("");
 
   const isRecentlyUpdated = (dateString) => {
     if (!dateString) return false;
@@ -168,15 +169,32 @@ function App() {
   const handleAddExerciseToRoutine = async (e) => {
     e.preventDefault();
     if (!selectedRoutine || !rTarget || !rWeight || !rSets || !rReps) return;
+
+    // 1. איפוס הודעת השגיאה בכל פעם שלוחצים Update
+    setUpdateError("");
+
     try {
       const res = await fetch(`http://localhost:8080/api/workouts/routines/exercise?routineId=${selectedRoutine.id}&targetId=${rTarget}&weight=${rWeight}&sets=${rSets}&reps=${rReps}`, { method: 'POST' });
+
       if (res.ok) {
         handleSelectRoutine(selectedRoutine);
         setRWeight('');
         setRSets('');
         setRReps('');
+      } else {
+        // 2. תפיסת שגיאת 400 ממנוע הבטיחות בשרת
+        if (res.status === 400) {
+          // Spring Boot מחזיר אובייקט JSON שמכיל את השדה message
+          const errorData = await res.json();
+          setUpdateError(errorData.message);
+        } else {
+          setUpdateError("אירעה שגיאה בעדכון התרגיל.");
+        }
       }
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error(err);
+      setUpdateError("שגיאת תקשורת עם השרת.");
+    }
   };
 
   const handleEditExerciseClick = (ex) => {
@@ -410,6 +428,12 @@ function App() {
                             <button type="button" onClick={() => setShowAddExercise(true)} className="text-[10px] text-blue-400 hover:text-blue-300 font-medium">+ Add New Exercise</button>
                           </div>
                         )}
+                        {/* הודעת השגיאה שתקפוץ כשמנוע הבטיחות חוסם את המשקל */}
+                        {updateError && (
+                          <div style={{ color: '#ff4d4d', fontWeight: 'bold', marginBottom: '10px', fontSize: '14px' }}>
+                            ⚠️ {updateError}
+                          </div>
+                        )}
 
                         <form onSubmit={handleAddExerciseToRoutine} className="flex gap-2">
                           <select value={rTarget} onChange={(e) => setRTarget(e.target.value)} className="flex-[2] bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-200">
@@ -463,8 +487,8 @@ function App() {
                 </div>
 
                 <div className={`px-4 py-2 rounded-xl text-xs font-bold border shadow-sm ${isGoalMet
-                    ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-400'
-                    : 'bg-amber-950/80 border-amber-500/50 text-amber-400'
+                  ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-400'
+                  : 'bg-amber-950/80 border-amber-500/50 text-amber-400'
                   }`}>
                   {isGoalMet
                     ? `🎯 Goal Met! (${achieved14Days}/${target14Days} days)`
@@ -480,8 +504,8 @@ function App() {
                       key={index}
                       title={`Date: ${dayObj.displayLabel}`}
                       className={`w-12 h-14 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold shadow-lg transition transform hover:scale-105 ${hasWorkout
-                          ? 'bg-emerald-600 border border-emerald-400 text-white'
-                          : 'bg-slate-800 border border-slate-700 text-slate-500'
+                        ? 'bg-emerald-600 border border-emerald-400 text-white'
+                        : 'bg-slate-800 border border-slate-700 text-slate-500'
                         }`}
                     >
                       <span className="text-[9px] opacity-80">{dayObj.displayLabel}</span>
