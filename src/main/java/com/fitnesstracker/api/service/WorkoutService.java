@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 @Service
 public class WorkoutService {
@@ -27,23 +29,21 @@ public class WorkoutService {
         this.routineExerciseRepository = routineExerciseRepository;
     }
 
+
     public String recordExercise(Long userId, Long targetId, double weight, int sets, int reps) {
         Optional<User> userOpt = userRepository.findById(userId);
         Optional<ExerciseTarget> targetOpt = exerciseTargetRepository.findById(targetId);
-        if (userOpt.isEmpty() || targetOpt.isEmpty()) return "ERROR: User or Exercise not found.";
+
+        if (userOpt.isEmpty() || targetOpt.isEmpty()) {
+            return "ERROR: User or Exercise not found.";
+        }
 
         User user = userOpt.get();
         ExerciseTarget target = targetOpt.get();
 
-        List<WorkoutLog> userLogs = workoutLogRepository.findByUser_Id(userId);
-        double maxPrevWeight = userLogs.stream()
-                .filter(log -> log.getExercise() != null && log.getExercise().getId().equals(targetId))
-                .mapToDouble(WorkoutLog::getWorkingWeight).max().orElse(0.0);
-
-        double threshold = user.getCustomThresholdPercentage() > 0 ? user.getCustomThresholdPercentage() : 1.25;
-
-        if (maxPrevWeight > 0 && weight > maxPrevWeight * threshold) {
-            return String.format("WARNING: Weight jump exceeds your custom rule (%.0f%%)! Previous max weight was %.1f kg. Action blocked.", (threshold - 1) * 100, maxPrevWeight);
+        String warning = findWeightJumpWarning(user, target, weight);
+        if (warning != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, warning);
         }
 
         WorkoutLog log = new WorkoutLog();
@@ -56,6 +56,23 @@ public class WorkoutService {
         workoutLogRepository.save(log);
 
         return String.format("Exercise recorded successfully for %s! Updated weight: %.1f kg.", user.getUsername(), weight);
+    }
+
+    private String findWeightJumpWarning(User user, ExerciseTarget target, double weight) {
+        Optional<WorkoutLog> lastWorkoutOpt = workoutLogRepository
+                .findFirstByUser_IdAndExercise_IdOrderByDateDesc(user.getId(), target.getId());
+        double threshold = user.getCustomThresholdPercentage() > 0
+                ? user.getCustomThresholdPercentage()
+                : 1.25;
+
+        if (lastWorkoutOpt.isPresent()) {
+            double lastWeight = lastWorkoutOpt.get().getWorkingWeight();
+            if (lastWeight > 0 && weight > lastWeight * threshold) {
+                return String.format("Safety Alert: Weight jump exceeds your custom rule (%.0f%%)! Previous weight was %.1f kg.",
+                        (threshold - 1) * 100, lastWeight);
+            }
+        }
+        return null;
     }
 
     public List<WorkoutLog> getHistory(Long userId) { return workoutLogRepository.findByUser_Id(userId); }
@@ -106,6 +123,13 @@ public class WorkoutService {
         if(exercises.isEmpty()) return "WARNING: Routine is empty!";
 
         LocalDate logDate = (dateStr != null && !dateStr.isEmpty()) ? LocalDate.parse(dateStr) : LocalDate.now();
+        for (RoutineExercise re : exercises) {
+            String warning = findWeightJumpWarning(user, re.getExercise(), re.getDefaultWeight());
+            if (warning != null) {
+                return "WARNING: " + re.getExercise().getName() + " - " + warning;
+            }
+        }
+
         int count = 0;
         for (RoutineExercise re : exercises) {
             WorkoutLog log = new WorkoutLog();
