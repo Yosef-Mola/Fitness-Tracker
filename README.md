@@ -1,36 +1,88 @@
-# Full-Stack Fitness Tracker 💪
+# Fitness Tracker
 
-A minimalist, highly structured full-stack web application designed for personal workout management, consistent tracking, and automated injury prevention.
+A full-stack workout tracker. You create routines, log the weights you lift, and the server refuses a weight jump that is bigger than your own safety limit.
 
-## 🎯 What is it?
-Tracking workouts in a phone's Notes app is inefficient and lacks smart insights. This Fitness Tracker is a dedicated platform that allows users to create routines, log daily weights/reps, and track their consistency over a 14-day rolling window through visual gamification. 
+It started as a hackathon project. I later went back through it, connected the safety rule to the logging flow, cleaned up the repository and documented how it works.
 
-More importantly, it includes a **Server-Side Safety Engine** to monitor progressive overload and prevent ego-lifting or extreme weight jumps.
+## What it does
 
-## 🧠 Why I Built It (The Problem & Solution)
-* **The Fitness Problem:** Many apps are either overly complex or too simple, lacking proactive safety warnings for heavy compound exercises (like Squats or Deadlifts) where rapid weight increases can cause injuries.
-* **The Engineering Solution:** I built a custom **Safety Threshold Engine** that intercepts workout logs before they are saved. It calculates the weight jump percentage against the user's historical data. If the jump exceeds a defined safe threshold (e.g., 25%), the server actively blocks the entry.
-* **Architectural Choice:** This logic was intentionally implemented on the **backend (Spring Boot)** rather than the frontend, strictly adhering to the "Never trust the client" system design principle, ensuring data integrity even if the client interface is bypassed.
+- Register and log in.
+- Build workout routines from a shared list of exercises, with a default weight for each.
+- Log a whole routine for a given date.
+- See your recent activity for the last 14 days and whether you are meeting your weekly goal.
+- Choose your own **weight-jump limit** (for example +10%, +25% or +40%).
 
-## 🏗️ Architecture & Data Flow (The 5 Nodes)
+## The safety rule
 
-1. **Client (React SPA):** Fast, distraction-free UI utilizing state management for seamless navigation without page reloads.
-2. **API Gateway / CORS Layer:** Strictly configured in Spring Boot to accept requests only from authorized local origins, securing the communication pipeline.
-3. **API Service (Spring Boot / Java 21):** The core REST API structured with clear Separation of Concerns (Controllers for routing, Services for business logic). Leverages Java's strong static typing and Spring's Dependency Injection for robust, enterprise-grade stability.
-4. **Safety Rule Engine:** Custom Java algorithm analyzing previous workout logs and applying business rules before database insertion.
-5. **Relational Database (H2 File-based):** Stores Users, Routines, Exercises, and Logs using Spring Data JPA (Hibernate). Ensures strict data integrity and cascading deletes through proper foreign key relationships, without the overhead of an external SQL server.
+When you log a workout, the server compares the weight with the **last weight you logged for the same exercise**. If the new weight is higher than `last weight x your limit` (default 1.25, which means +25%), the server rejects the log and returns a message that the UI shows in a red box.
 
-## 💻 Tech Stack
-* **Frontend:** React, Vite, Tailwind CSS
-* **Backend:** Java 21, Spring Boot (Web, Data JPA)
-* **Database:** H2 Database (File-based storage)
-* **Architecture:** RESTful API, MVC Pattern, Client-Server Model
+Notes:
 
-## 🚀 Getting Started (Run Locally)
+- The rule is enforced on the **backend**, not in React, so it also holds if someone calls the API directly.
+- When logging a whole routine, the check runs for every exercise first and nothing is saved unless all of them pass.
+- The rule applies when you **log** a workout. Editing the planned weight in a routine does not trigger it.
 
-### 1. Start the Backend (Spring Boot)
-1. Open the project in your IDE (VS Code / IntelliJ).
-2. Navigate to the backend directory (`api` / `src`).
-3. Run the application via your IDE's run button, or use the terminal:
-   ```bash
-   mvn spring-boot:run
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS (loaded from the CDN) |
+| Backend | Java 21, Spring Boot, Spring Web, Spring Data JPA |
+| Database | H2, stored in a local file |
+| API | REST with JSON |
+
+## Architecture in one picture
+
+```
+React (localhost:5173)  ->  Controller  ->  Service  ->  Repository  ->  H2 database
+                            (routes)       (rules)      (queries)       (fitness_db file)
+```
+
+The Spring Boot server runs on `localhost:8080`. A CORS setting allows requests only from the React dev server.
+
+The full details are in the docs:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): layers, data model and every endpoint.
+- [docs/FLOWS.md](docs/FLOWS.md): step-by-step traces of register, login, logging a workout and the safety rule.
+
+## Run it locally
+
+You need JDK 21 and Node.js. Open two terminals.
+
+**1. Backend**, from the project root:
+
+```bash
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell use `.\mvnw.cmd spring-boot:run`. The server starts on http://localhost:8080 and creates the database file `fitness_db` on first run.
+
+**2. Frontend**, from the project root:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+Optional: the H2 console is at http://localhost:8080/h2-console. Use the JDBC URL `jdbc:h2:file:./fitness_db` and the user `sa`. The password is in `application.properties`.
+
+## Known limitations
+
+This is a demo-scope project, and these are the gaps I know about:
+
+- Passwords are stored as plain text, and the login response contains the whole user object. Hashing with BCrypt is the first thing I would fix.
+- There is no session or token. The logged-in user exists only in React state, so a page refresh logs you out.
+- The server trusts the `userId` that the client sends.
+- The only automated test checks that the application starts. The safety rule has no unit tests yet.
+
+The full list is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#known-limitations).
+
+## Next steps
+
+- Hash passwords and add token-based authentication.
+- Replace the hard block with a warning the user can confirm.
+- Unit tests for the safety rule.
+- Split `App.jsx` into smaller components and improve the design.
