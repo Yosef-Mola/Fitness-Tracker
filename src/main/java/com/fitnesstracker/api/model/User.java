@@ -14,7 +14,7 @@ public class User {
     private String username;
 
     @Column(nullable = false)
-    private String password; // Will be stored as BCrypt hash
+    private String password; // TODO: stored as plain text for now, should be hashed (e.g. BCrypt)
 
     // Custom rule configuration for injury prevention (default 25% -> 1.25)
     private double customThresholdPercentage = 1.25;
