@@ -53,6 +53,7 @@ function App() {
     daysList.push({ dateString, displayLabel });
   }
 
+  const recentHistory = history.filter(log => daysList.some(dayObj => dayObj.dateString === log?.date));
   const achieved14Days = daysList.filter(dayObj => history.some(log => log?.date === dayObj.dateString)).length;
   const target14Days = weeklyGoal * 2;
   const isGoalMet = achieved14Days >= target14Days;
@@ -533,14 +534,15 @@ function App() {
                 </section>
 
                 <section className="bg-white rounded-xl shadow-sm p-4 border border-neutral-200">
-                  <h2 className="text-base font-semibold mb-3">Workout Log History</h2>
+                  <h2 className="text-base font-semibold">Workout Log History</h2>
+                  <p className="mt-1 mb-3 text-xs text-neutral-500">Showing the last 14 days</p>
                   <div className="overflow-x-auto">
-                    {(!history || history.length === 0) ? (
-                      <p className="p-4 text-center text-neutral-500 text-xs">No logs yet.</p>
+                    {recentHistory.length === 0 ? (
+                      <p className="p-4 text-center text-neutral-500 text-xs">No workout logs in the last 14 days.</p>
                     ) : (
                       <div className="space-y-3">
                         {Object.entries(
-                          history.reduce((acc, log) => {
+                          recentHistory.reduce((acc, log) => {
                             const d = log.date || 'Today';
                             if (!acc[d]) acc[d] = [];
                             acc[d].push(log);
