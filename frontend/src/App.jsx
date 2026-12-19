@@ -430,26 +430,48 @@ function App() {
                   </h2>
                   {selectedRoutine ? (
                     <>
-                      <ul className="space-y-1.5 mb-3 max-h-40 overflow-y-auto">
-                        {routineExercises.length === 0 && <li className="text-sm text-neutral-500">No exercises yet.</li>}
-                        {routineExercises.map(ex => (
-                          <li key={ex.id} className="bg-neutral-50 p-2 rounded-lg flex justify-between items-center text-sm border border-neutral-200">
-                            <div className="flex-1">
-                              <span className="font-medium">
-                                {ex.exercise.name}
-                                <span className="text-neutral-500 ml-1">
-                                  ({ex.defaultSets} Sets, {ex.defaultReps} Reps, {ex.defaultWeight}kg)
-                                </span>
-                              </span>
-                            </div>
-                            <div className="flex gap-2 ml-2">
-                              <button onClick={() => handleEditExerciseClick(ex)} title="Edit Exercise" className="text-blue-700 hover:text-blue-900">Edit</button>
-                              <button onClick={() => handleRemoveExercise(ex.id)} title="Remove Exercise" className="text-neutral-600 hover:text-neutral-900">Remove</button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                      {routineExerciseFormOpen ? (
+                      <div className="flex min-w-0 items-center gap-2 mb-3">
+                        <select
+                          aria-label="Select an exercise to edit"
+                          value={editingRoutineExerciseId == null ? '' : String(editingRoutineExerciseId)}
+                          onChange={(e) => {
+                            const exercise = routineExercises.find(ex => String(ex.id) === e.target.value);
+                            if (exercise) {
+                              handleEditExerciseClick(exercise);
+                            } else {
+                              setRoutineExerciseFormOpen(false);
+                              setEditingRoutineExerciseId(null);
+                              setRWeight('');
+                              setRSets('');
+                              setRReps('');
+                              setUpdateError('');
+                            }
+                          }}
+                          className="min-w-0 flex-1 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm"
+                        >
+                          <option value="">Select an exercise to edit</option>
+                          {routineExercises.map(ex => (
+                            <option key={ex.id} value={ex.id}>{ex.exercise.name}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRoutineExerciseFormOpen(true);
+                            setEditingRoutineExerciseId(null);
+                            setShowAddExercise(false);
+                            setNewExerciseName('');
+                            setRWeight('');
+                            setRSets('');
+                            setRReps('');
+                            setUpdateError('');
+                          }}
+                          className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition"
+                        >
+                          Add exercise
+                        </button>
+                      </div>
+                      {(editingRoutineExercise || routineExerciseFormOpen) ? (
                         <div className="pt-2 border-t border-neutral-200">
                           {updateError && (
                             <div className="p-2 mb-2 rounded-lg text-sm font-medium bg-red-50 border border-red-200 text-red-700">
@@ -524,42 +546,36 @@ function App() {
                               <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition">
                                 Save
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRoutineExerciseFormOpen(false);
-                                  setEditingRoutineExerciseId(null);
-                                  setShowAddExercise(false);
-                                  setNewExerciseName('');
-                                  setRWeight('');
-                                  setRSets('');
-                                  setRReps('');
-                                  setUpdateError('');
-                                }}
-                                className="text-neutral-500 hover:text-neutral-900 px-2 py-2 text-sm"
-                              >
-                                Cancel
-                              </button>
+                              {editingRoutineExercise ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveExercise(editingRoutineExercise.id)}
+                                  className="text-neutral-600 hover:text-neutral-900 px-2 py-2 text-sm"
+                                >
+                                  Remove
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setRoutineExerciseFormOpen(false);
+                                    setEditingRoutineExerciseId(null);
+                                    setShowAddExercise(false);
+                                    setNewExerciseName('');
+                                    setRWeight('');
+                                    setRSets('');
+                                    setRReps('');
+                                    setUpdateError('');
+                                  }}
+                                  className="text-neutral-500 hover:text-neutral-900 px-2 py-2 text-sm"
+                                >
+                                  Cancel
+                                </button>
+                              )}
                             </div>
                           </form>
                         </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRoutineExerciseFormOpen(true);
-                            setEditingRoutineExerciseId(null);
-                            setShowAddExercise(false);
-                            setRWeight('');
-                            setRSets('');
-                            setRReps('');
-                            setUpdateError('');
-                          }}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition"
-                        >
-                          Add exercise
-                        </button>
-                      )}
+                      ) : null}
                     </>
                   ) : (
                     <p className="text-sm text-neutral-500">Create a routine to add exercises.</p>
