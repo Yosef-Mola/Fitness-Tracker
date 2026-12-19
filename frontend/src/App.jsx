@@ -24,15 +24,15 @@ function App() {
   const [rWeight, setRWeight] = useState('');
   const [rSets, setRSets] = useState('');
   const [rReps, setRReps] = useState('');
+  const [routineExerciseFormOpen, setRoutineExerciseFormOpen] = useState(false);
+  const [editingRoutineExerciseId, setEditingRoutineExerciseId] = useState(null);
 
   const [logDate, setLogDate] = useState(new Date().toISOString().split('T')[0]);
   const [newExerciseName, setNewExerciseName] = useState('');
   const [showAddExercise, setShowAddExercise] = useState(false);
   const [updateError, setUpdateError] = useState("");
 
-  const isSelectedExerciseInRoutine = selectedRoutine && routineExercises.some(
-    ex => ex.exercise.id.toString() === rTarget.toString()
-  );
+  const editingRoutineExercise = routineExercises.find(ex => ex.id === editingRoutineExerciseId);
 
   const [weeklyGoal, setWeeklyGoal] = useState(() => {
     return parseInt(localStorage.getItem('weeklyGoal')) || 3;
@@ -117,6 +117,12 @@ function App() {
         const created = await res.json();
         setNewExerciseName('');
         setShowAddExercise(false);
+        setRoutineExerciseFormOpen(false);
+        setEditingRoutineExerciseId(null);
+        setRWeight('');
+        setRSets('');
+        setRReps('');
+        setUpdateError('');
         fetchTargets();
         setRTarget(created.id);
       }
@@ -140,6 +146,10 @@ function App() {
   const handleSelectRoutine = async (routine) => {
     if (!routine) return;
     setSelectedRoutine(routine);
+    setRoutineExerciseFormOpen(false);
+    setEditingRoutineExerciseId(null);
+    setShowAddExercise(false);
+    setUpdateError('');
     try {
       const res = await fetch(`http://localhost:8080/api/workouts/routines/exercises?routineId=${routine.id}`);
       const data = await res.json();
@@ -174,6 +184,9 @@ function App() {
         setRWeight('');
         setRSets('');
         setRReps('');
+        setRoutineExerciseFormOpen(false);
+        setEditingRoutineExerciseId(null);
+        setShowAddExercise(false);
       } else {
         // 2. תפיסת שגיאת 400 ממנוע הבטיחות בשרת
         if (res.status === 400) {
@@ -195,6 +208,10 @@ function App() {
     setRWeight(ex.defaultWeight);
     setRSets(ex.defaultSets);
     setRReps(ex.defaultReps);
+    setRoutineExerciseFormOpen(true);
+    setEditingRoutineExerciseId(ex.id);
+    setShowAddExercise(false);
+    setUpdateError('');
   };
 
   const handleLogRoutine = async () => {
@@ -414,7 +431,7 @@ function App() {
                   {selectedRoutine ? (
                     <>
                       <ul className="space-y-1.5 mb-3 max-h-40 overflow-y-auto">
-                        {routineExercises.length === 0 && <li className="text-sm text-neutral-500">No exercises yet. Add below.</li>}
+                        {routineExercises.length === 0 && <li className="text-sm text-neutral-500">No exercises yet.</li>}
                         {routineExercises.map(ex => (
                           <li key={ex.id} className="bg-neutral-50 p-2 rounded-lg flex justify-between items-center text-sm border border-neutral-200">
                             <div className="flex-1">
@@ -432,42 +449,120 @@ function App() {
                           </li>
                         ))}
                       </ul>
-                      <div className="pt-2 border-t border-neutral-200">
-                        {updateError && (
-                          <div className="p-2 mb-2 rounded-lg text-sm font-medium bg-red-50 border border-red-200 text-red-700">
-                            {updateError}
-                          </div>
-                        )}
-                        <form onSubmit={handleAddExerciseToRoutine} className="flex flex-wrap items-center gap-2">
-                          <select value={rTarget} onChange={(e) => setRTarget(e.target.value)} className="min-w-36 flex-[2] bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm">
-                            {targets?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                          </select>
-                          <input type="number" step="0.5" placeholder="Kg" required value={rWeight} onChange={(e) => setRWeight(e.target.value)} className="w-16 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm" />
-                          <input type="number" placeholder="Sets" required value={rSets} onChange={(e) => setRSets(e.target.value)} className="w-16 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm" />
-                          <input type="number" placeholder="Reps" required value={rReps} onChange={(e) => setRReps(e.target.value)} className="w-16 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm" />
-                          <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition">
-                            {isSelectedExerciseInRoutine ? 'Update' : 'Add'}
-                          </button>
-                        </form>
-                      </div>
+                      {routineExerciseFormOpen ? (
+                        <div className="pt-2 border-t border-neutral-200">
+                          {updateError && (
+                            <div className="p-2 mb-2 rounded-lg text-sm font-medium bg-red-50 border border-red-200 text-red-700">
+                              {updateError}
+                            </div>
+                          )}
+                          <form
+                            onSubmit={showAddExercise ? handleCreateExercise : handleAddExerciseToRoutine}
+                            className="space-y-2"
+                          >
+                            {editingRoutineExercise ? (
+                              <h3 className="text-sm font-medium">{editingRoutineExercise.exercise.name}</h3>
+                            ) : (
+                              <div className="flex min-w-0 items-center gap-2">
+                                <select
+                                  value={rTarget}
+                                  onChange={(e) => setRTarget(e.target.value)}
+                                  className="min-w-0 flex-1 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm"
+                                >
+                                  {targets?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setShowAddExercise(!showAddExercise);
+                                    setNewExerciseName('');
+                                  }}
+                                  className="shrink-0 text-blue-700 hover:text-blue-900 text-xs"
+                                >
+                                  {showAddExercise ? 'Use existing' : 'New exercise'}
+                                </button>
+                              </div>
+                            )}
+                            {showAddExercise && !editingRoutineExercise && (
+                              <input
+                                type="text"
+                                placeholder="Exercise name"
+                                required
+                                value={newExerciseName}
+                                onChange={e => setNewExerciseName(e.target.value)}
+                                className="w-full min-w-0 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600"
+                              />
+                            )}
+                            <div className="grid grid-cols-3 gap-2">
+                              <input
+                                type="number"
+                                step="0.5"
+                                placeholder="Kg"
+                                required={!showAddExercise}
+                                value={rWeight}
+                                onChange={(e) => setRWeight(e.target.value)}
+                                className="w-full min-w-0 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm"
+                              />
+                              <input
+                                type="number"
+                                placeholder="Sets"
+                                required={!showAddExercise}
+                                value={rSets}
+                                onChange={(e) => setRSets(e.target.value)}
+                                className="w-full min-w-0 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm"
+                              />
+                              <input
+                                type="number"
+                                placeholder="Reps"
+                                required={!showAddExercise}
+                                value={rReps}
+                                onChange={(e) => setRReps(e.target.value)}
+                                className="w-full min-w-0 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm"
+                              />
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition">
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRoutineExerciseFormOpen(false);
+                                  setEditingRoutineExerciseId(null);
+                                  setShowAddExercise(false);
+                                  setNewExerciseName('');
+                                  setRWeight('');
+                                  setRSets('');
+                                  setRReps('');
+                                  setUpdateError('');
+                                }}
+                                className="text-neutral-500 hover:text-neutral-900 px-2 py-2 text-sm"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRoutineExerciseFormOpen(true);
+                            setEditingRoutineExerciseId(null);
+                            setShowAddExercise(false);
+                            setRWeight('');
+                            setRSets('');
+                            setRReps('');
+                            setUpdateError('');
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition"
+                        >
+                          Add exercise
+                        </button>
+                      )}
                     </>
                   ) : (
                     <p className="text-sm text-neutral-500">Create a routine to add exercises.</p>
-                  )}
-                </section>
-
-                <section className="bg-white rounded-xl shadow-sm p-4 border border-neutral-200">
-                  <h2 className="text-base font-semibold mb-3">Add Exercise</h2>
-                  {showAddExercise ? (
-                    <form onSubmit={handleCreateExercise} className="flex flex-wrap items-center gap-2">
-                      <input type="text" placeholder="Exercise name" required value={newExerciseName} onChange={e => setNewExerciseName(e.target.value)} className="min-w-40 flex-1 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600" />
-                      <button type="submit" className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">Save</button>
-                      <button type="button" onClick={() => setShowAddExercise(false)} className="shrink-0 text-neutral-500 hover:text-neutral-900 px-2 py-2 text-sm">Cancel</button>
-                    </form>
-                  ) : (
-                    <button type="button" onClick={() => setShowAddExercise(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">
-                      Add New Exercise
-                    </button>
                   )}
                 </section>
 
