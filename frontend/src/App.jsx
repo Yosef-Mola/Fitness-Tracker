@@ -21,6 +21,9 @@ function App() {
   const [routineExercises, setRoutineExercises] = useState([]);
   const [newRoutineName, setNewRoutineName] = useState('');
   const [rTarget, setRTarget] = useState('');
+  const [exerciseSearch, setExerciseSearch] = useState('');
+  const [exerciseMuscleGroup, setExerciseMuscleGroup] = useState('All');
+  const [exercisePickerOpen, setExercisePickerOpen] = useState(false);
   const [rWeight, setRWeight] = useState('');
   const [rSets, setRSets] = useState('');
   const [rReps, setRReps] = useState('');
@@ -33,6 +36,13 @@ function App() {
   const [updateError, setUpdateError] = useState("");
 
   const editingRoutineExercise = routineExercises.find(ex => ex.id === editingRoutineExerciseId);
+  const selectedTarget = targets.find(target => String(target.id) === String(rTarget));
+  const searchTerm = exerciseSearch.trim().toLowerCase();
+  const exerciseMuscleGroups = ['All', 'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Core', 'Cardio'];
+  const filteredTargets = targets.filter(target =>
+    target.name.toLowerCase().includes(searchTerm) &&
+    (exerciseMuscleGroup === 'All' || target.muscleGroup === exerciseMuscleGroup)
+  );
 
   const [weeklyGoal, setWeeklyGoal] = useState(() => {
     return parseInt(localStorage.getItem('weeklyGoal')) || 3;
@@ -460,6 +470,9 @@ function App() {
                             setRoutineExerciseFormOpen(true);
                             setEditingRoutineExerciseId(null);
                             setShowAddExercise(false);
+                            setExerciseSearch('');
+                            setExerciseMuscleGroup('All');
+                            setExercisePickerOpen(true);
                             setNewExerciseName('');
                             setRWeight('');
                             setRSets('');
@@ -485,25 +498,81 @@ function App() {
                             {editingRoutineExercise ? (
                               <h3 className="text-sm font-medium">{editingRoutineExercise.exercise.name}</h3>
                             ) : (
-                              <div className="flex min-w-0 items-center gap-2">
-                                <select
-                                  value={rTarget}
-                                  onChange={(e) => setRTarget(e.target.value)}
-                                  className="min-w-0 flex-1 bg-white border border-neutral-300 rounded-lg px-2 py-2 text-sm"
-                                >
-                                  {targets?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                                </select>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setShowAddExercise(!showAddExercise);
-                                    setNewExerciseName('');
-                                  }}
-                                  className="shrink-0 text-blue-700 hover:text-blue-900 text-xs"
-                                >
-                                  {showAddExercise ? 'Use existing' : 'New exercise'}
-                                </button>
-                              </div>
+                              <>
+                                {!showAddExercise && exercisePickerOpen && (
+                                  <div className="space-y-2">
+                                    <input
+                                      type="text"
+                                      placeholder="Search exercise..."
+                                      value={exerciseSearch}
+                                      onChange={(e) => setExerciseSearch(e.target.value)}
+                                      className="w-full min-w-0 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600"
+                                    />
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {exerciseMuscleGroups.map(muscleGroup => (
+                                        <button
+                                          key={muscleGroup}
+                                          type="button"
+                                          aria-pressed={exerciseMuscleGroup === muscleGroup}
+                                          onClick={() => setExerciseMuscleGroup(muscleGroup)}
+                                          className={`flex items-center gap-1 rounded-full border px-2 py-1 text-xs transition ${
+                                            exerciseMuscleGroup === muscleGroup
+                                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                              : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50'
+                                          }`}
+                                        >
+                                          {muscleGroup !== 'All' && muscleGroup !== 'Cardio' && (
+                                            <img
+                                              src={`/muscles/${muscleGroup.toLowerCase()}.png`}
+                                              alt=""
+                                              className="h-5 w-5 object-contain"
+                                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                            />
+                                          )}
+                                          <span>{muscleGroup}</span>
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <div className="max-h-64 min-w-0 overflow-y-auto rounded-lg border border-neutral-200 bg-white">
+                                      {filteredTargets.length > 0 ? (
+                                        filteredTargets.map(exercise => (
+                                          <button
+                                            key={exercise.id}
+                                            type="button"
+                                            onClick={() => {
+                                              setRTarget(exercise.id);
+                                              setExercisePickerOpen(false);
+                                            }}
+                                            className="flex w-full min-w-0 items-center justify-between gap-3 border-b border-neutral-100 px-3 py-2 text-sm text-neutral-700 last:border-b-0 hover:bg-blue-50"
+                                          >
+                                            <span className="min-w-0 break-words text-left">{exercise.name}</span>
+                                            <span className="shrink-0 text-xs text-neutral-500">{exercise.muscleGroup}</span>
+                                          </button>
+                                        ))
+                                      ) : (
+                                        <p className="px-3 py-2 text-sm text-neutral-500">No exercise found</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                                {!showAddExercise && !exercisePickerOpen && selectedTarget && (
+                                  <p className="text-sm font-medium text-neutral-700">{selectedTarget.name}</p>
+                                )}
+                                <div className="flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const nextShowAddExercise = !showAddExercise;
+                                      setShowAddExercise(nextShowAddExercise);
+                                      setNewExerciseName('');
+                                      setExercisePickerOpen(!nextShowAddExercise);
+                                    }}
+                                    className="text-blue-700 hover:text-blue-900 text-xs"
+                                  >
+                                    {showAddExercise ? 'Use existing' : 'New exercise'}
+                                  </button>
+                                </div>
+                              </>
                             )}
                             {showAddExercise && !editingRoutineExercise && (
                               <input
