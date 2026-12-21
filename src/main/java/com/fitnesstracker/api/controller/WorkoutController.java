@@ -30,9 +30,9 @@ public class WorkoutController {
     public List<ExerciseTarget> getAllTargets() { return targetRepository.findAll(); }
 
     @PostMapping("/targets")
-    public ExerciseTarget createTarget(@RequestParam String name) {
-        ExerciseTarget target = new ExerciseTarget(name, 0, 0);
-        return targetRepository.save(target);
+    public ExerciseTarget createTarget(@RequestParam String name,
+                                       @RequestParam(required = false) String muscleGroup) {
+        return workoutService.createTarget(name, muscleGroup);
     }
 
     @GetMapping("/history")

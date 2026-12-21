@@ -775,6 +775,17 @@ function App() {
               </div>
             )}
 
+            <footer className="pt-8 text-center text-xs text-neutral-500">
+              Muscle images: BodyParts3D, (c) The Database Center for Life Science,{' '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                CC BY-SA
+              </a>
+            </footer>
+
           </>
         )}
       </div>

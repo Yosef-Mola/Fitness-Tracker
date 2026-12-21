@@ -77,6 +77,23 @@ public class WorkoutService {
 
     public List<WorkoutLog> getHistory(Long userId) { return workoutLogRepository.findByUser_Id(userId); }
 
+    public ExerciseTarget createTarget(String name, String muscleGroup) {
+        String normalizedName = name == null ? "" : name.trim().replaceAll("\\s+", " ");
+        if (normalizedName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Exercise name is required.");
+        }
+        if (exerciseTargetRepository.findByNameIgnoreCase(normalizedName).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An exercise with this name already exists.");
+        }
+
+        String normalizedMuscleGroup = muscleGroup == null || muscleGroup.isBlank()
+                ? "Other"
+                : muscleGroup.trim();
+        ExerciseTarget target = new ExerciseTarget(normalizedName, 0, 0);
+        target.setMuscleGroup(normalizedMuscleGroup);
+        return exerciseTargetRepository.save(target);
+    }
+
     public WorkoutRoutine createRoutine(Long userId, String name) {
         User user = userRepository.findById(userId).orElseThrow();
         WorkoutRoutine routine = new WorkoutRoutine();
