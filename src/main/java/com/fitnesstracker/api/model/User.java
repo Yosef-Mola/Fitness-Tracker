@@ -16,12 +16,13 @@ public class User {
 
     @JsonIgnore
     @Column(nullable = false)
-    private String password; // TODO: password is stored as a BCrypt hash
+    private String password;// Stored as a BCrypt hash
 
     // Custom rule configuration for injury prevention (default 25% -> 1.25)
     private double customThresholdPercentage = 1.25;
 
-    public User() {}
+    public User() {
+    }
 
     public User(String username, String password) {
         this.username = username;
@@ -29,11 +30,31 @@ public class User {
     }
 
     // Getters and Setters
-    public Long getId() { return id; }
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-    public double getCustomThresholdPercentage() { return customThresholdPercentage; }
-    public void setCustomThresholdPercentage(double customThresholdPercentage) { this.customThresholdPercentage = customThresholdPercentage; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public double getCustomThresholdPercentage() {
+        return customThresholdPercentage;
+    }
+
+    public void setCustomThresholdPercentage(double customThresholdPercentage) {
+        this.customThresholdPercentage = customThresholdPercentage;
+    }
 }
