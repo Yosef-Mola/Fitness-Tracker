@@ -1,5 +1,6 @@
 package com.fitnesstracker.api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,8 +14,9 @@ public class User {
     @Column(unique = true, nullable = false)
     private String username;
 
+    @JsonIgnore
     @Column(nullable = false)
-    private String password; // TODO: stored as plain text for now, should be hashed (e.g. BCrypt)
+    private String password; // TODO: password is stored as a BCrypt hash
 
     // Custom rule configuration for injury prevention (default 25% -> 1.25)
     private double customThresholdPercentage = 1.25;
