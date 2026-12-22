@@ -7,7 +7,7 @@ It started as a hackathon project. I later went back through it, connected the s
 ## What it does
 
 - Register and log in.
-- Build workout routines from a shared list of exercises, with a default weight for each.
+- Build workout routines from 78 built-in exercises, each with a muscle group and default weight, using the searchable picker.
 - Log a whole routine for a given date.
 - See your recent activity for the last 14 days and whether you are meeting your weekly goal.
 - Choose your own **weight-jump limit** (for example +10%, +25% or +40%).
@@ -73,16 +73,15 @@ Optional: the H2 console is at http://localhost:8080/h2-console. Use the JDBC UR
 
 This is a demo-scope project, and these are the gaps I know about:
 
-- Passwords are stored as plain text, and the login response contains the whole user object. Hashing with BCrypt is the first thing I would fix.
 - There is no session or token. The logged-in user exists only in React state, so a page refresh logs you out.
 - The server trusts the `userId` that the client sends.
-- The only automated test checks that the application starts. The safety rule has no unit tests yet.
+- Tests cover startup, exercise seeding and exercise creation. The safety rule has no unit tests yet.
 
 The full list is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#known-limitations).
 
 ## Next steps
 
-- Hash passwords and add token-based authentication.
+- Add token-based authentication.
 - Replace the hard block with a warning the user can confirm.
 - Unit tests for the safety rule.
 - Split `App.jsx` into smaller components and improve the design.

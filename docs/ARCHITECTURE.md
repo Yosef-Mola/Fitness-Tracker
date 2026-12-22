@@ -47,7 +47,7 @@ The names are a convention. What tells Spring the role of a class is the annotat
 | Entity | What it stores |
 | --- | --- |
 | `User` | Username, password, and the weight-jump threshold (`customThresholdPercentage`, default 1.25) |
-| `ExerciseTarget` | The list of exercises. It is shared by all users |
+| `ExerciseTarget` | 78 built-in exercises, each with a unique name and muscle group, loaded from `src/main/resources/exercises.json` at startup and shared by all users. The Service checks name uniqueness and a unique column enforces it |
 | `WorkoutRoutine` | A named workout template that belongs to a user |
 | `RoutineExercise` | An exercise inside a routine: default weight, sets and reps, and the date it was last changed |
 | `WorkoutLog` | One history row: user, exercise, weight, sets, reps and date |
@@ -80,16 +80,15 @@ Auth endpoints start with `/api/auth` and workout endpoints with `/api/workouts`
 
 This is a demo-scope project. These are the known gaps:
 
-- Passwords are stored as plain text, and the login response contains the full `User` object.
+- `GET /api/workouts/targets` uses the Repository directly, without a Service.
 - There is no session or token. The logged-in user lives only in React state, so refreshing the page logs the user out.
 - The server trusts the `userId` sent by the client and does not check that it belongs to the caller.
 - The weight-jump rule runs when a workout is logged, not when a routine is edited.
-- `GET` and `POST /api/workouts/targets` use the Repository directly, without a Service.
-- The only automated test checks that the application starts.
+- Tests cover startup, exercise seeding and exercise creation, but not the weight-jump rule.
 
 ## Next steps
 
-- Hash passwords with BCrypt and add token-based authentication.
+- Add token-based authentication.
 - Replace the hard block with a warning that the user can confirm.
 - Add unit tests for the weight-jump rule.
 - Move from H2 to PostgreSQL.

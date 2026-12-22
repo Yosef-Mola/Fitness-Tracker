@@ -22,7 +22,7 @@ React (App.jsx) -> Controller -> Service -> Repository -> H2
 2. **Controller:** `AuthController.register` passes the values to `authService.register`.
 3. **Service:** `AuthService.register` asks the Repository whether the name exists (`userRepository.findByUsername(...).isPresent()`).
    - If the name is taken, it throws `RuntimeException("Username already exists!")`.
-   - If the name is free, it creates `new User(username, rawPassword)`.
+   - If the name is free, it hashes the password with BCrypt and creates a `User`.
 4. **Repository:** `userRepository.save(user)` writes a new row to the `users` table.
 5. **Back to the screen:** the server returns the `User` as JSON, or status 500 if an exception was thrown.
    - Success (`res.ok` is `true`): an alert says the account was created and the screen switches to the login form.
@@ -40,7 +40,7 @@ handleRegister -> POST /api/auth/register -> AuthController.register
 
 1. **React:** `handleLogin` sends `POST /api/auth/login` with the username and password.
 2. **Controller:** `AuthController.login` passes them to `authService.login`.
-3. **Service:** `AuthService.login` looks up the user by name and compares the password.
+3. **Service:** `AuthService.login` looks up the user by name and verifies the password with the encoder.
    - Unknown user: it throws `RuntimeException("User not found")`.
    - Wrong password: it throws `RuntimeException("Invalid password")`.
    - Otherwise it returns the `User`.
