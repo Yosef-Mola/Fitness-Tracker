@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import './App.css';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [username, setUsername] = useState('');
@@ -72,7 +74,7 @@ function App() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`http://localhost:8080/api/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
       if (res.ok) {
         const user = await res.json();
         setCurrentUser(user);
@@ -89,7 +91,7 @@ function App() {
     e.preventDefault();
     if (!username || !password) { alert("Please enter username and password."); return; }
     try {
-      const res = await fetch(`http://localhost:8080/api/auth/register?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/auth/register?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
       if (res.ok) {
         alert("Account created successfully! Please log in.");
         setAuthView('login');
@@ -101,7 +103,7 @@ function App() {
 
   const fetchTargets = async () => {
     try {
-      const res = await fetch('http://localhost:8080/api/workouts/targets');
+      const res = await fetch(`${API_BASE}/api/workouts/targets`);
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
         setTargets(data);
@@ -112,7 +114,7 @@ function App() {
 
   const fetchHistory = async (userId) => {
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/history?userId=${userId}`);
+      const res = await fetch(`${API_BASE}/api/workouts/history?userId=${userId}`);
       const data = await res.json();
       if (Array.isArray(data)) setHistory(data);
     } catch (err) { console.error(err); }
@@ -122,7 +124,7 @@ function App() {
     e.preventDefault();
     if (!newExerciseName) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/targets?name=${encodeURIComponent(newExerciseName)}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/workouts/targets?name=${encodeURIComponent(newExerciseName)}`, { method: 'POST' });
       if (res.ok) {
         const created = await res.json();
         setNewExerciseName('');
@@ -141,7 +143,7 @@ function App() {
 
   const fetchRoutines = async (userId) => {
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines?userId=${userId}`);
+      const res = await fetch(`${API_BASE}/api/workouts/routines?userId=${userId}`);
       const data = await res.json();
       setRoutines(data);
       if (data.length > 0) {
@@ -161,7 +163,7 @@ function App() {
     setShowAddExercise(false);
     setUpdateError('');
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines/exercises?routineId=${routine.id}`);
+      const res = await fetch(`${API_BASE}/api/workouts/routines/exercises?routineId=${routine.id}`);
       const data = await res.json();
       setRoutineExercises(data);
     } catch (err) { console.error(err); }
@@ -171,7 +173,7 @@ function App() {
     e.preventDefault();
     if (!newRoutineName) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines?userId=${currentUser.id}&name=${encodeURIComponent(newRoutineName)}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/workouts/routines?userId=${currentUser.id}&name=${encodeURIComponent(newRoutineName)}`, { method: 'POST' });
       if (res.ok) {
         setNewRoutineName('');
         fetchRoutines(currentUser.id);
@@ -187,7 +189,7 @@ function App() {
     setUpdateError("");
 
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines/exercise?routineId=${selectedRoutine.id}&targetId=${rTarget}&weight=${rWeight}&sets=${rSets}&reps=${rReps}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/workouts/routines/exercise?routineId=${selectedRoutine.id}&targetId=${rTarget}&weight=${rWeight}&sets=${rSets}&reps=${rReps}`, { method: 'POST' });
 
       if (res.ok) {
         handleSelectRoutine(selectedRoutine);
@@ -227,7 +229,7 @@ function App() {
   const handleLogRoutine = async () => {
     if (!selectedRoutine) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines/log?userId=${currentUser.id}&routineId=${selectedRoutine.id}&date=${logDate}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/workouts/routines/log?userId=${currentUser.id}&routineId=${selectedRoutine.id}&date=${logDate}`, { method: 'POST' });
       const msg = await res.text();
 
       if (msg.includes('WARNING')) {
@@ -245,7 +247,7 @@ function App() {
   const handleUpdateRule = async () => {
     if (!currentUser) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/auth/rule?userId=${currentUser.id}&threshold=${threshold}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/auth/rule?userId=${currentUser.id}&threshold=${threshold}`, { method: 'POST' });
       if (res.ok) {
         const updated = await res.json();
         setCurrentUser(updated);
@@ -257,7 +259,7 @@ function App() {
   const handleDeleteRoutine = async (routineId) => {
     if (!window.confirm("Are you sure you want to delete this ENTIRE routine?")) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines/${routineId}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/api/workouts/routines/${routineId}`, { method: 'DELETE' });
       if (res.ok) {
         fetchRoutines(currentUser.id);
       }
@@ -267,7 +269,7 @@ function App() {
   const handleRemoveExercise = async (exerciseId) => {
     if (!window.confirm("Remove this exercise from the routine?")) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/routines/exercises/${exerciseId}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/api/workouts/routines/exercises/${exerciseId}`, { method: 'DELETE' });
       if (res.ok) {
         handleSelectRoutine(selectedRoutine);
       }
@@ -277,7 +279,7 @@ function App() {
   const handleDeleteLog = async (logId) => {
     if (!window.confirm("Are you sure you want to delete this workout log?")) return;
     try {
-      const res = await fetch(`http://localhost:8080/api/workouts/history/${logId}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/api/workouts/history/${logId}`, { method: 'DELETE' });
       if (res.ok) {
         fetchHistory(currentUser.id);
       }
