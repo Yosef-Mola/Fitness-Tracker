@@ -84,7 +84,7 @@ button -> handleLogRoutine -> POST /api/workouts/routines/log
 
 The rule compares the weight about to be logged with the weight of the last logged workout of the same exercise. It lives in one private method, `WorkoutService.findWeightJumpWarning(user, exercise, weight)`.
 
-1. **Find the last workout:** `workoutLogRepository.findFirstByUser_IdAndExercise_IdOrderByDateDesc` returns the most recent log of this exercise for this user. With no previous log, there is no warning.
+1. **Find the last workout:** `workoutLogRepository.findFirstByUser_IdAndExercise_IdOrderByDateDescIdDesc` returns the most recent log of this exercise for this user. With no previous log, there is no warning.
 2. **Get the threshold:** the user's `customThresholdPercentage`. The user picks 10% (1.10), 25% (1.25) or 40% (1.40) in the "Safety Rule Engine" box, and 1.25 is used when no value is set.
 3. **Compare:** if `weight > lastWeight * threshold`, the method returns the warning text "Safety Alert: Weight jump exceeds your custom rule ...". Otherwise it returns `null`, which means the weight is fine.
 4. **The callers decide what to do with it:**

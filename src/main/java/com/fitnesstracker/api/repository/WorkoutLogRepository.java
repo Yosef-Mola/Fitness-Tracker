@@ -9,5 +9,5 @@ import java.util.Optional;
 @Repository
 public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, Long> {
     List<WorkoutLog> findByUser_Id(Long userId);
-    Optional<WorkoutLog> findFirstByUser_IdAndExercise_IdOrderByDateDesc(Long userId, Long exerciseId);
+    Optional<WorkoutLog> findFirstByUser_IdAndExercise_IdOrderByDateDescIdDesc(Long userId, Long exerciseId);
 }

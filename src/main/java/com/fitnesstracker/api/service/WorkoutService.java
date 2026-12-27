@@ -60,7 +60,7 @@ public class WorkoutService {
 
     private String findWeightJumpWarning(User user, ExerciseTarget target, double weight) {
         Optional<WorkoutLog> lastWorkoutOpt = workoutLogRepository
-                .findFirstByUser_IdAndExercise_IdOrderByDateDesc(user.getId(), target.getId());
+                .findFirstByUser_IdAndExercise_IdOrderByDateDescIdDesc(user.getId(), target.getId());
         double threshold = user.getCustomThresholdPercentage() > 0
                 ? user.getCustomThresholdPercentage()
                 : 1.25;
