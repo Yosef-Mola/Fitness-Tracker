@@ -36,6 +36,8 @@ function App() {
   const [newExerciseName, setNewExerciseName] = useState('');
   const [showAddExercise, setShowAddExercise] = useState(false);
   const [updateError, setUpdateError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showWakeMessage, setShowWakeMessage] = useState(false);
 
   const editingRoutineExercise = routineExercises.find(ex => ex.id === editingRoutineExerciseId);
   const selectedTarget = targets.find(target => String(target.id) === String(rTarget));
@@ -73,6 +75,8 @@ function App() {
   // Login handler
   const handleLogin = async (e) => {
     e.preventDefault();
+    setBusy(true);
+    const wakeTimer = setTimeout(() => setShowWakeMessage(true), 2000);
     try {
       const res = await fetch(`${API_BASE}/api/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
       if (res.ok) {
@@ -84,12 +88,19 @@ function App() {
         fetchRoutines(user?.id);
       } else { alert("Invalid username or password"); }
     } catch (err) { console.error(err); alert("Error connecting to server"); }
+    finally {
+      setBusy(false);
+      clearTimeout(wakeTimer);
+      setShowWakeMessage(false);
+    }
   };
 
   // Register handler
   const handleRegister = async (e) => {
     e.preventDefault();
     if (!username || !password) { alert("Please enter username and password."); return; }
+    setBusy(true);
+    const wakeTimer = setTimeout(() => setShowWakeMessage(true), 2000);
     try {
       const res = await fetch(`${API_BASE}/api/auth/register?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
       if (res.ok) {
@@ -99,6 +110,11 @@ function App() {
         alert("Username already exists or error occurred.");
       }
     } catch (err) { console.error(err); }
+    finally {
+      setBusy(false);
+      clearTimeout(wakeTimer);
+      setShowWakeMessage(false);
+    }
   };
 
   const fetchTargets = async () => {
@@ -228,6 +244,8 @@ function App() {
 
   const handleLogRoutine = async () => {
     if (!selectedRoutine) return;
+    setBusy(true);
+    const wakeTimer = setTimeout(() => setShowWakeMessage(true), 2000);
     try {
       const res = await fetch(`${API_BASE}/api/workouts/routines/log?userId=${currentUser.id}&routineId=${selectedRoutine.id}&date=${logDate}`, { method: 'POST' });
       const msg = await res.text();
@@ -242,6 +260,11 @@ function App() {
 
       fetchHistory(currentUser.id);
     } catch (err) { console.error(err); }
+    finally {
+      setBusy(false);
+      clearTimeout(wakeTimer);
+      setShowWakeMessage(false);
+    }
   };
 
   const handleUpdateRule = async () => {
@@ -307,7 +330,12 @@ function App() {
                 <form onSubmit={handleLogin} className="space-y-3">
                   <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-white border border-neutral-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-600" required />
                   <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-white border border-neutral-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-600" required />
-                  <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition text-sm">Log in</button>
+                  {showWakeMessage && (
+                    <div className="p-4 rounded-lg text-sm font-medium bg-blue-50 border border-blue-200 text-blue-700">
+                      Waking up the server. On the free tier this can take up to three minutes.
+                    </div>
+                  )}
+                  <button type="submit" disabled={busy} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">Log in</button>
                 </form>
                 <div className="border-t border-neutral-200 pt-4 space-y-2">
                   <p className="text-xs text-neutral-500">Don't have an account?</p>
@@ -322,7 +350,12 @@ function App() {
                 <form onSubmit={handleRegister} className="space-y-3">
                   <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-white border border-neutral-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-600" required />
                   <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-white border border-neutral-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-600" required />
-                  <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition text-sm">Register</button>
+                  {showWakeMessage && (
+                    <div className="p-4 rounded-lg text-sm font-medium bg-blue-50 border border-blue-200 text-blue-700">
+                      Waking up the server. On the free tier this can take up to three minutes.
+                    </div>
+                  )}
+                  <button type="submit" disabled={busy} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">Register</button>
                 </form>
                 <div className="border-t border-neutral-200 pt-4">
                   <button onClick={() => setAuthView('login')} className="text-xs text-neutral-500 hover:underline bg-transparent border-none cursor-pointer">Already have an account? Log in</button>
@@ -393,7 +426,12 @@ function App() {
                         onChange={(e) => setLogDate(e.target.value)}
                         className="max-w-full bg-white border border-neutral-300 rounded-lg px-3 py-2 text-sm mb-2 cursor-pointer focus:outline-none focus:border-blue-600"
                       />
-                      <button onClick={handleLogRoutine} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition text-sm">
+                      {showWakeMessage && (
+                        <div className="p-4 rounded-lg text-sm font-medium bg-blue-50 border border-blue-200 text-blue-700">
+                          Waking up the server. On the free tier this can take up to three minutes.
+                        </div>
+                      )}
+                      <button onClick={handleLogRoutine} disabled={busy} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                         LOG ENTIRE ROUTINE NOW
                       </button>
                     </>
