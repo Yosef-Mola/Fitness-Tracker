@@ -1,8 +1,11 @@
 # Fitness Tracker
 [Live demo](https://fitness-tracker-app-trs2.onrender.com)
 
-> Hosted on a free tier: the backend sleeps after 15 minutes of inactivity,
-> so the first request can take up to a minute to wake it up.
+Demo account: `demo` / `demo1234`
+
+> Hosted on free tiers. The backend and the database both sleep when idle,
+> so the first request after a pause can take two to three minutes.
+> The demo video below shows the app without the wait.
 
 A full-stack workout tracker. You create routines, log the weights you lift, and the server refuses a weight jump that is bigger than your own safety limit.
 
