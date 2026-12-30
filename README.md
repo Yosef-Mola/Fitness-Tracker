@@ -7,6 +7,14 @@ Demo account: `demo` / `demo1234`
 > so the first request after a pause can take two to three minutes.
 > The demo video below shows the app without the wait.
 
+
+
+https://github.com/user-attachments/assets/7a3ef0b3-4b6c-4762-8a0e-029f524c217f
+
+
+
+
+
 A full-stack workout tracker. You create routines, log the weights you lift, and the server refuses a weight jump that is bigger than your own safety limit.
 
 It started as a hackathon project. I later went back through it, connected the safety rule to the logging flow, cleaned up the repository and documented how it works.
