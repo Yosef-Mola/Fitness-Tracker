@@ -12,7 +12,7 @@ function App() {
   const [activeView, setActiveView] = useState('Today');
 
   const [targets, setTargets] = useState([]);
-  const [threshold, setThreshold] = useState('1.25');
+  const [threshold, setThreshold] = useState('1.10');
 
   const [history, setHistory] = useState([]);
   const [resultMessage, setResultMessage] = useState(null);
@@ -82,7 +82,7 @@ function App() {
       if (res.ok) {
         const user = await res.json();
         setCurrentUser(user);
-        setThreshold(user?.customThresholdPercentage || 1.25);
+        setThreshold(user?.customThresholdPercentage || 1.10);
         fetchTargets();
         fetchHistory(user?.id);
         fetchRoutines(user?.id);
@@ -555,11 +555,10 @@ function App() {
                                           type="button"
                                           aria-pressed={exerciseMuscleGroup === muscleGroup}
                                           onClick={() => setExerciseMuscleGroup(muscleGroup)}
-                                          className={`flex items-center gap-1 rounded-full border px-2 py-1 text-xs transition ${
-                                            exerciseMuscleGroup === muscleGroup
-                                              ? 'border-blue-600 bg-blue-50 text-blue-700'
-                                              : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50'
-                                          }`}
+                                          className={`flex items-center gap-1 rounded-full border px-2 py-1 text-xs transition ${exerciseMuscleGroup === muscleGroup
+                                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                            : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50'
+                                            }`}
                                         >
                                           {muscleGroup !== 'All' && muscleGroup !== 'Cardio' && (
                                             <img
@@ -696,9 +695,9 @@ function App() {
                   <p className="text-xs text-neutral-500 mb-3">Max weight jump threshold</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <select value={threshold} onChange={(e) => setThreshold(e.target.value)} className="bg-white border border-neutral-300 rounded-lg px-3 py-2 text-sm">
-                      <option value="1.10">10% (Strict)</option>
-                      <option value="1.25">25% (Standard)</option>
-                      <option value="1.40">40% (Aggressive)</option>
+                      <option value="1.05">5% (Strict)</option>
+                      <option value="1.10">10% (Standard)</option>
+                      <option value="1.20">20% (Aggressive)</option>
                     </select>
                     <button onClick={handleUpdateRule} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition">Save</button>
                   </div>

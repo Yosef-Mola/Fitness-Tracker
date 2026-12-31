@@ -18,8 +18,8 @@ public class User {
     @Column(nullable = false)
     private String password;// Stored as a BCrypt hash
 
-    // Custom rule configuration for injury prevention (default 25% -> 1.25)
-    private double customThresholdPercentage = 1.25;
+    // Custom rule configuration for injury prevention (default 10% -> 1.10)
+    private double customThresholdPercentage = 1.10;
 
     public User() {
     }

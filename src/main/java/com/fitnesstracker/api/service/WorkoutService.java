@@ -20,15 +20,14 @@ public class WorkoutService {
     private final RoutineExerciseRepository routineExerciseRepository;
 
     public WorkoutService(WorkoutLogRepository workoutLogRepository, UserRepository userRepository,
-                          ExerciseTargetRepository exerciseTargetRepository, WorkoutRoutineRepository workoutRoutineRepository,
-                          RoutineExerciseRepository routineExerciseRepository) {
+            ExerciseTargetRepository exerciseTargetRepository, WorkoutRoutineRepository workoutRoutineRepository,
+            RoutineExerciseRepository routineExerciseRepository) {
         this.workoutLogRepository = workoutLogRepository;
         this.userRepository = userRepository;
         this.exerciseTargetRepository = exerciseTargetRepository;
         this.workoutRoutineRepository = workoutRoutineRepository;
         this.routineExerciseRepository = routineExerciseRepository;
     }
-
 
     public String recordExercise(Long userId, Long targetId, double weight, int sets, int reps) {
         Optional<User> userOpt = userRepository.findById(userId);
@@ -55,7 +54,8 @@ public class WorkoutService {
         log.setDate(LocalDate.now());
         workoutLogRepository.save(log);
 
-        return String.format("Exercise recorded successfully for %s! Updated weight: %.1f kg.", user.getUsername(), weight);
+        return String.format("Exercise recorded successfully for %s! Updated weight: %.1f kg.", user.getUsername(),
+                weight);
     }
 
     private String findWeightJumpWarning(User user, ExerciseTarget target, double weight) {
@@ -63,19 +63,22 @@ public class WorkoutService {
                 .findFirstByUser_IdAndExercise_IdOrderByDateDescIdDesc(user.getId(), target.getId());
         double threshold = user.getCustomThresholdPercentage() > 0
                 ? user.getCustomThresholdPercentage()
-                : 1.25;
+                : 1.10;
 
         if (lastWorkoutOpt.isPresent()) {
             double lastWeight = lastWorkoutOpt.get().getWorkingWeight();
             if (lastWeight > 0 && weight > lastWeight * threshold) {
-                return String.format("Safety Alert: Weight jump exceeds your custom rule (%.0f%%)! Previous weight was %.1f kg.",
+                return String.format(
+                        "Safety Alert: Weight jump exceeds your custom rule (%.0f%%)! Previous weight was %.1f kg.",
                         (threshold - 1) * 100, lastWeight);
             }
         }
         return null;
     }
 
-    public List<WorkoutLog> getHistory(Long userId) { return workoutLogRepository.findByUser_Id(userId); }
+    public List<WorkoutLog> getHistory(Long userId) {
+        return workoutLogRepository.findByUser_Id(userId);
+    }
 
     public ExerciseTarget createTarget(String name, String muscleGroup) {
         String normalizedName = name == null ? "" : name.trim().replaceAll("\\s+", " ");
@@ -102,7 +105,8 @@ public class WorkoutService {
         return workoutRoutineRepository.save(routine);
     }
 
-   public RoutineExercise addOrUpdateRoutineExercise(Long routineId, Long targetId, double weight, int sets, int reps) {
+    public RoutineExercise addOrUpdateRoutineExercise(Long routineId, Long targetId, double weight, int sets,
+            int reps) {
         WorkoutRoutine routine = workoutRoutineRepository.findById(routineId).orElseThrow();
         ExerciseTarget target = exerciseTargetRepository.findById(targetId).orElseThrow();
 
@@ -130,14 +134,19 @@ public class WorkoutService {
         return routineExerciseRepository.save(re);
     }
 
-    public List<WorkoutRoutine> getUserRoutines(Long userId) { return workoutRoutineRepository.findByUser_Id(userId); }
+    public List<WorkoutRoutine> getUserRoutines(Long userId) {
+        return workoutRoutineRepository.findByUser_Id(userId);
+    }
 
-    public List<RoutineExercise> getRoutineExercises(Long routineId) { return routineExerciseRepository.findByRoutine_Id(routineId); }
+    public List<RoutineExercise> getRoutineExercises(Long routineId) {
+        return routineExerciseRepository.findByRoutine_Id(routineId);
+    }
 
     public String logEntireRoutine(Long userId, Long routineId, String dateStr) {
         User user = userRepository.findById(userId).orElseThrow();
         List<RoutineExercise> exercises = routineExerciseRepository.findByRoutine_Id(routineId);
-        if(exercises.isEmpty()) return "WARNING: Routine is empty!";
+        if (exercises.isEmpty())
+            return "WARNING: Routine is empty!";
 
         LocalDate logDate = (dateStr != null && !dateStr.isEmpty()) ? LocalDate.parse(dateStr) : LocalDate.now();
         for (RoutineExercise re : exercises) {
@@ -173,11 +182,12 @@ public class WorkoutService {
         // מחיקת כל התרגילים המקושרים לתבנית זו קודם כל (כדי למנוע שגיאות מסד נתונים)
         List<RoutineExercise> exercises = routineExerciseRepository.findByRoutine_Id(routineId);
         routineExerciseRepository.deleteAll(exercises);
-        
+
         // מחיקת התבנית עצמה
         workoutRoutineRepository.deleteById(routineId);
         return "Routine deleted successfully.";
     }
+
     public String deleteWorkoutLog(Long logId) {
         if (!workoutLogRepository.existsById(logId)) {
             return "ERROR: Log not found.";
