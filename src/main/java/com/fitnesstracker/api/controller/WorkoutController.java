@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/workouts")
-@CrossOrigin(origins = "http://localhost:5173")
 public class WorkoutController {
 
     private final WorkoutService workoutService;
@@ -22,21 +21,25 @@ public class WorkoutController {
 
     @PostMapping("/log")
     public String logWorkout(@RequestParam Long userId, @RequestParam Long targetId,
-                             @RequestParam double weight, @RequestParam int sets, @RequestParam int reps) {
+            @RequestParam double weight, @RequestParam int sets, @RequestParam int reps) {
         return workoutService.recordExercise(userId, targetId, weight, sets, reps);
     }
 
     @GetMapping("/targets")
-    public List<ExerciseTarget> getAllTargets() { return targetRepository.findAll(); }
+    public List<ExerciseTarget> getAllTargets() {
+        return targetRepository.findAll();
+    }
 
     @PostMapping("/targets")
     public ExerciseTarget createTarget(@RequestParam String name,
-                                       @RequestParam(required = false) String muscleGroup) {
+            @RequestParam(required = false) String muscleGroup) {
         return workoutService.createTarget(name, muscleGroup);
     }
 
     @GetMapping("/history")
-    public List<WorkoutLog> getHistory(@RequestParam Long userId) { return workoutService.getHistory(userId); }
+    public List<WorkoutLog> getHistory(@RequestParam Long userId) {
+        return workoutService.getHistory(userId);
+    }
 
     @PostMapping("/routines")
     public WorkoutRoutine createRoutine(@RequestParam Long userId, @RequestParam String name) {
@@ -50,7 +53,7 @@ public class WorkoutController {
 
     @PostMapping("/routines/exercise")
     public RoutineExercise addOrUpdateExercise(@RequestParam Long routineId, @RequestParam Long targetId,
-                                               @RequestParam double weight, @RequestParam int sets, @RequestParam int reps) {
+            @RequestParam double weight, @RequestParam int sets, @RequestParam int reps) {
         return workoutService.addOrUpdateRoutineExercise(routineId, targetId, weight, sets, reps);
     }
 
@@ -60,7 +63,8 @@ public class WorkoutController {
     }
 
     @PostMapping("/routines/log")
-    public String logRoutine(@RequestParam Long userId, @RequestParam Long routineId, @RequestParam(required = false) String date) {
+    public String logRoutine(@RequestParam Long userId, @RequestParam Long routineId,
+            @RequestParam(required = false) String date) {
         return workoutService.logEntireRoutine(userId, routineId, date);
     }
 
@@ -75,7 +79,7 @@ public class WorkoutController {
     public String removeExercise(@PathVariable Long exerciseId) {
         return workoutService.removeExerciseFromRoutine(exerciseId);
     }
-    
+
     @DeleteMapping("/history/{logId}")
     public String deleteWorkoutLog(@PathVariable Long logId) {
         return workoutService.deleteWorkoutLog(logId);
