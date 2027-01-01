@@ -78,7 +78,11 @@ function App() {
     setBusy(true);
     const wakeTimer = setTimeout(() => setShowWakeMessage(true), 2000);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
       if (res.ok) {
         const user = await res.json();
         setCurrentUser(user);
@@ -102,7 +106,11 @@ function App() {
     setBusy(true);
     const wakeTimer = setTimeout(() => setShowWakeMessage(true), 2000);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/register?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
       if (res.ok) {
         alert("Account created successfully! Please log in.");
         setAuthView('login');

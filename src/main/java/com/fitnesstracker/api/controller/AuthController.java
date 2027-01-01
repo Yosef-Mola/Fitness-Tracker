@@ -1,5 +1,6 @@
 package com.fitnesstracker.api.controller;
 
+import com.fitnesstracker.api.dto.AuthRequest;
 import com.fitnesstracker.api.model.User;
 import com.fitnesstracker.api.service.AuthService;
 import org.springframework.web.bind.annotation.*;
@@ -14,13 +15,13 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public User register(@RequestParam String username, @RequestParam String password) {
-        return authService.register(username, password);
+    public User register(@RequestBody AuthRequest request) {
+        return authService.register(request.username(), request.password());
     }
 
     @PostMapping("/login")
-    public User login(@RequestParam String username, @RequestParam String password) {
-        return authService.login(username, password);
+    public User login(@RequestBody AuthRequest request) {
+        return authService.login(request.username(), request.password());
     }
 
     @PostMapping("/rule")
